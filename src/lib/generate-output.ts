@@ -130,4 +130,3 @@ export async function generateOutput(
 
 	return config.devtools ? (undefined as any) : { filename: config.dest, content: outputFileContent };
 }
-
