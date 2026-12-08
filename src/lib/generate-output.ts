@@ -89,6 +89,22 @@ export async function generateOutput(
 	}
 
 	/**
+	 * Wait for async page work triggered by the scripts above to settle
+	 * before capturing output. MathJax (loaded via `config.script`, e.g.
+	 * the MathJax test) typesets asynchronously: `addScriptTag` resolving
+	 * only means the script loaded, not that formulas are rendered.
+	 * Capturing the PDF before `MathJax.startup.promise` settles can
+	 * produce un-typeset math, which made the MathJax test flaky (#265).
+	 * `document.fonts.ready` covers web fonts (incl. MathJax's) still
+	 * loading at capture time. Both are no-ops when absent.
+	 */
+	await page.evaluate(async () => {
+		const mathJax = (window as { MathJax?: { startup?: { promise?: Promise<unknown> } } }).MathJax;
+		await mathJax?.startup?.promise;
+		await document.fonts.ready;
+	});
+
+	/**
 	 * Trick to wait for network to be idle.
 	 *
 	 * @todo replace with page.waitForNetworkIdle once exposed
