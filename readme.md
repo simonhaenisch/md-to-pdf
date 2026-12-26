@@ -256,6 +256,40 @@ Example `config.json`:
 }
 ```
 
+#### Marked extensions
+
+Use a JavaScript config file for [Marked extensions](https://marked.js.org/using_pro#extensions) that contain functions. Pass the extension objects in `marked_extensions`. For example, to use an npm package alongside a local renderer, run `npm install marked-emoji@1.4.1` next to your config file.
+
+`config.js`:
+
+```js
+const { markedEmoji } = require('marked-emoji');
+
+module.exports = {
+	marked_extensions: [
+		markedEmoji({ emojis: { wave: '👋' }, renderer: (token) => token.emoji }),
+		require('./renderer.js'),
+	],
+};
+```
+
+`renderer.js` can override just one method. Return `false` to fall back to the previous renderer for cases you don't handle.
+
+```js
+module.exports = {
+	renderer: {
+		strong(text) {
+			if (text === 'Warning') return '<mark>Warning</mark>';
+			return false;
+		},
+	},
+};
+```
+
+Run `md-to-pdf --config-file config.js example.md` with `:wave: **Warning** **other**` in `example.md`. The wave becomes 👋, “Warning” is highlighted, and “other” stays bold.
+
+You can also publish your extension as an npm package and submit it to the [list of known Marked extensions](https://marked.js.org/using_advanced#extensions).
+
 #### Github Styles
 
 Here is an example front-matter for how to get Github-like output:
